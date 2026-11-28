@@ -1,11 +1,10 @@
 package mx.edu.utez.veterinaria.controller;
 
 import jakarta.validation.Valid;
-import mx.edu.utez.veterinaria.dto.CitaRequest;
-import mx.edu.utez.veterinaria.dto.CitaResponse;
-import mx.edu.utez.veterinaria.dto.EstadoCitaRequest;
+import mx.edu.utez.veterinaria.dto.*;
 import mx.edu.utez.veterinaria.model.EstadoCita;
 import mx.edu.utez.veterinaria.service.CitaService;
+import mx.edu.utez.veterinaria.service.ConsultaService;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,9 +19,11 @@ import java.util.List;
 public class CitaController {
 
     private final CitaService servicio;
+    private final ConsultaService consultaService;
 
-    public CitaController(CitaService servicio) {
+    public CitaController(CitaService servicio, ConsultaService consultaService) {
         this.servicio = servicio;
+        this.consultaService = consultaService;
     }
 
     @GetMapping
@@ -35,7 +36,7 @@ public class CitaController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<CitaResponse> obtener(@PathVariable Long id) {
+    public ResponseEntity<CitaDetalleResponse> obtener(@PathVariable Long id) {
         return ResponseEntity.ok(servicio.obtener(id));
     }
 
@@ -50,7 +51,25 @@ public class CitaController {
     }
 
     @PatchMapping("/{id}/estado")
-    public ResponseEntity<CitaResponse> cambiarEstado(@PathVariable Long id, @Valid @RequestBody EstadoCitaRequest datos) {
+    public ResponseEntity<CitaDetalleResponse> cambiarEstado(@PathVariable Long id, @Valid @RequestBody EstadoCitaRequest datos) {
         return ResponseEntity.ok(servicio.cambiarEstado(id, datos.getEstado()));
+    }
+
+    @PostMapping("/{id}/notas")
+    public ResponseEntity<NotaClinicaResponse> registrarNota(@PathVariable Long id,
+                                                             @Valid @RequestBody NotaClinicaRequest datos) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(consultaService.registrarNota(id, datos));
+    }
+
+    @PostMapping("/{id}/atenciones")
+    public ResponseEntity<AtencionAplicadaResponse> aplicarAtencion(@PathVariable Long id,
+                                                                    @Valid @RequestBody AtencionAplicadaRequest datos) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(consultaService.aplicarAtencion(id, datos));
+    }
+
+    @PostMapping("/{id}/insumos")
+    public ResponseEntity<UsoInsumoResponse> registrarUsoInsumo(@PathVariable Long id,
+                                                                @Valid @RequestBody UsoInsumoRequest datos) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(consultaService.registrarUsoInsumo(id, datos));
     }
 }

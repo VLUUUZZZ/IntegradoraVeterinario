@@ -1,20 +1,15 @@
 package mx.edu.utez.veterinaria.service;
 
-import mx.edu.utez.veterinaria.dto.CitaRequest;
-import mx.edu.utez.veterinaria.dto.CitaResponse;
+import mx.edu.utez.veterinaria.dto.*;
 import mx.edu.utez.veterinaria.exception.ConflictoException;
 import mx.edu.utez.veterinaria.exception.RecursoNoEncontradoException;
 import mx.edu.utez.veterinaria.exception.ReglaNegocioException;
-import mx.edu.utez.veterinaria.model.Cita;
-import mx.edu.utez.veterinaria.model.EstadoCita;
-import mx.edu.utez.veterinaria.model.Mascota;
-import mx.edu.utez.veterinaria.model.Veterinario;
-import mx.edu.utez.veterinaria.repository.CitaRepository;
-import mx.edu.utez.veterinaria.repository.MascotaRepository;
-import mx.edu.utez.veterinaria.repository.VeterinarioRepository;
+import mx.edu.utez.veterinaria.model.*;
+import mx.edu.utez.veterinaria.repository.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -29,12 +24,20 @@ public class CitaService {
     private final CitaRepository repositorio;
     private final MascotaRepository mascotaRepositorio;
     private final VeterinarioRepository veterinarioRepositorio;
+    private final NotaClinicaRepository notaRepositorio;
+    private final AtencionAplicadaRepository atencionAplicadaRepositorio;
+    private final UsoInsumoRepository usoInsumoRepositorio;
 
     public CitaService(CitaRepository repositorio, MascotaRepository mascotaRepositorio,
-                       VeterinarioRepository veterinarioRepositorio) {
+                       VeterinarioRepository veterinarioRepositorio, NotaClinicaRepository notaRepositorio,
+                       AtencionAplicadaRepository atencionAplicadaRepositorio,
+                       UsoInsumoRepository usoInsumoRepositorio) {
         this.repositorio = repositorio;
         this.mascotaRepositorio = mascotaRepositorio;
         this.veterinarioRepositorio = veterinarioRepositorio;
+        this.notaRepositorio = notaRepositorio;
+        this.atencionAplicadaRepositorio = atencionAplicadaRepositorio;
+        this.usoInsumoRepositorio = usoInsumoRepositorio;
     }
 
     public List<CitaResponse> listar(LocalDate fecha, Long veterinarioId, Long mascotaId, EstadoCita estado) {
@@ -49,8 +52,9 @@ public class CitaService {
                 .toList();
     }
 
-    public CitaResponse obtener(Long id) {
-        return CitaResponse.from(buscar(id));
+    @Transactional(readOnly = true)
+    public CitaDetalleResponse obtener(Long id) {
+        return armarDetalle(buscar(id));
     }
 
     @Transactional
@@ -67,7 +71,7 @@ public class CitaService {
     @Transactional
     public CitaResponse reprogramar(Long id, CitaRequest datos) {
         Cita cita = buscar(id);
-        exigirProgramada(cita, "Solo se puede reprogramar una cita programada");
+        exigirEstado(cita, EstadoCita.PROGRAMADA, "Solo se puede reprogramar una cita programada");
         Veterinario veterinario = buscarVeterinario(datos.getVeterinarioId());
         boolean cambioVeterinario = !Objects.equals(cita.getVeterinario().getId(), veterinario.getId());
         if (cambioVeterinario && !veterinario.isActivo()) {
@@ -78,25 +82,51 @@ public class CitaService {
     }
 
     @Transactional
-    public CitaResponse cambiarEstado(Long id, EstadoCita nuevo) {
+    public CitaDetalleResponse cambiarEstado(Long id, EstadoCita nuevo) {
         Cita cita = buscar(id);
-        if (nuevo != EstadoCita.CANCELADA && nuevo != EstadoCita.NO_ASISTIO) {
-            throw new ReglaNegocioException("Desde recepción solo se puede cancelar o marcar que no asistió");
+        switch (nuevo) {
+            case EN_ATENCION -> exigirEstado(cita, EstadoCita.PROGRAMADA, "Solo se puede iniciar una cita programada");
+            case POR_COBRAR -> {
+                exigirEstado(cita, EstadoCita.EN_ATENCION, "Solo se puede terminar una cita en atención");
+                if (atencionAplicadaRepositorio.findByCitaIdOrderByFechaAplicacionAsc(id).isEmpty()) {
+                    throw new ReglaNegocioException("Registra al menos una atención antes de terminar la cita");
+                }
+                cita.setTotal(armarDetalle(cita).getCargo());
+            }
+            case CANCELADA, NO_ASISTIO ->
+                    exigirEstado(cita, EstadoCita.PROGRAMADA, "Solo se puede cancelar o marcar inasistencia de una cita programada");
+            case CERRADA -> throw new ReglaNegocioException("La cita se cierra al registrar el pago completo");
+            default -> throw new ReglaNegocioException("No se puede regresar una cita a " + nuevo);
         }
-        exigirProgramada(cita, "Solo se puede cancelar o marcar inasistencia de una cita programada");
         cita.setEstado(nuevo);
-        return CitaResponse.from(repositorio.save(cita));
+        return armarDetalle(repositorio.save(cita));
     }
 
-    private Cita buscar(Long id) {
+    public Cita buscar(Long id) {
         return repositorio.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("La cita con id " + id + " no existe"));
     }
 
-    private void exigirProgramada(Cita cita, String mensaje) {
-        if (cita.getEstado() != EstadoCita.PROGRAMADA) {
+    public void exigirEstado(Cita cita, EstadoCita esperado, String mensaje) {
+        if (cita.getEstado() != esperado) {
             throw new ReglaNegocioException(mensaje + " (estado actual: " + cita.getEstado() + ")");
         }
+    }
+
+    public CitaDetalleResponse armarDetalle(Cita cita) {
+        Long id = cita.getId();
+        List<AtencionAplicada> atenciones = atencionAplicadaRepositorio.findByCitaIdOrderByFechaAplicacionAsc(id);
+        List<UsoInsumo> usos = usoInsumoRepositorio.findByCitaIdOrderByFechaUsoAsc(id);
+        BigDecimal importeAtenciones = atenciones.stream().map(AtencionAplicada::getPrecio).reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal importeInsumos = usos.stream().map(UsoInsumo::getImporte).reduce(BigDecimal.ZERO, BigDecimal::add);
+        return new CitaDetalleResponse(
+                CitaResponse.from(cita),
+                notaRepositorio.findByCitaIdOrderByFechaRegistroAsc(id).stream().map(NotaClinicaResponse::from).toList(),
+                atenciones.stream().map(AtencionAplicadaResponse::from).toList(),
+                usos.stream().map(UsoInsumoResponse::from).toList(),
+                importeAtenciones,
+                importeInsumos,
+                importeAtenciones.add(importeInsumos));
     }
 
     private void programar(Cita cita, CitaRequest datos, Veterinario veterinario) {

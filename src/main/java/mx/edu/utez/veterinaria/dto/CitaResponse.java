@@ -5,6 +5,7 @@ import lombok.Getter;
 import mx.edu.utez.veterinaria.model.Cita;
 import mx.edu.utez.veterinaria.model.EstadoCita;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Getter
@@ -21,6 +22,7 @@ public class CitaResponse {
     private LocalDateTime fin;
     private String motivo;
     private EstadoCita estado;
+    private BigDecimal total;
 
     public static CitaResponse from(Cita c) {
         CitaResponse dto = new CitaResponse();
@@ -35,6 +37,7 @@ public class CitaResponse {
         dto.fin = c.getFin();
         dto.motivo = c.getMotivo();
         dto.estado = c.getEstado();
+        dto.total = c.getTotal();
         return dto;
     }
 }
