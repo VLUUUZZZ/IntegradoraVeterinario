@@ -1020,6 +1020,736 @@
           }
         }
       ]
+    },
+    {
+      "name": "6 · Insumos y lotes (HU-ADM-04)",
+      "item": [
+        {
+          "name": "Listar insumos con existencia",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/insumos",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "insumos"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Consultar insumo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/insumos/1",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "insumos",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear insumo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/insumos",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "insumos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Vacuna triple felina\",\n  \"unidad\": \"dosis\",\n  \"cobrable\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "Crear insumo cobrable",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/insumos",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "insumos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Jeringa 3 ml\",\n  \"unidad\": \"pieza\",\n  \"cobrable\": true,\n  \"precioUnitario\": 8.5\n}"
+            }
+          }
+        },
+        {
+          "name": "Actualizar insumo",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/insumos/4",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "insumos",
+                "4"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Jeringa 3 ml\",\n  \"unidad\": \"pieza\",\n  \"cobrable\": true,\n  \"precioUnitario\": 9.0\n}"
+            }
+          }
+        },
+        {
+          "name": "Desactivar insumo",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/insumos/4",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "insumos",
+                "4"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activo\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "Lotes de un insumo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/insumos/1/lotes",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "insumos",
+                "1",
+                "lotes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Registrar lote",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/insumos/3/lotes",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "insumos",
+                "3",
+                "lotes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"TF-2026-01\",\n  \"cantidad\": 10,\n  \"fechaIngreso\": \"2026-11-27\",\n  \"fechaCaducidad\": \"2027-06-30\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Registrar lote caducado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/insumos/3/lotes",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "insumos",
+                "3",
+                "lotes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"TF-2025-09\",\n  \"cantidad\": 5,\n  \"fechaIngreso\": \"2025-01-10\",\n  \"fechaCaducidad\": \"2025-09-30\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Registrar lote repetido (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/insumos/3/lotes",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "insumos",
+                "3",
+                "lotes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"TF-2026-01\",\n  \"cantidad\": 10,\n  \"fechaCaducidad\": \"2027-06-30\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7 · Catálogo de atenciones (HU-ADM-03)",
+      "item": [
+        {
+          "name": "Listar atenciones",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/atenciones",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "atenciones"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Atenciones activas para gato",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/atenciones?activas=true&especieId=2",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "atenciones"
+              ],
+              "query": [
+                {
+                  "key": "activas",
+                  "value": "true"
+                },
+                {
+                  "key": "especieId",
+                  "value": "2"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Consultar atención",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/atenciones/2",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "atenciones",
+                "2"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear atención",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/atenciones",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "atenciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Desparasitación\",\n  \"tipo\": \"PROCEDIMIENTO\",\n  \"precioBase\": 180,\n  \"duracionMinutos\": 15,\n  \"especiesIds\": [\n    1,\n    2\n  ],\n  \"edadMinimaDias\": 30,\n  \"intervaloDias\": 90\n}"
+            }
+          }
+        },
+        {
+          "name": "Crear atención que exige insumo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/atenciones",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "atenciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Triple felina\",\n  \"tipo\": \"VACUNA\",\n  \"precioBase\": 300,\n  \"duracionMinutos\": 15,\n  \"especiesIds\": [\n    2\n  ],\n  \"edadMinimaDias\": 60,\n  \"intervaloDias\": 365,\n  \"insumoRequeridoId\": 3,\n  \"cantidadInsumo\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Actualizar atención",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/atenciones/3",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "atenciones",
+                "3"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Desparasitación\",\n  \"tipo\": \"PROCEDIMIENTO\",\n  \"precioBase\": 200,\n  \"duracionMinutos\": 15,\n  \"especiesIds\": [\n    1,\n    2\n  ],\n  \"edadMinimaDias\": 30,\n  \"intervaloDias\": 90\n}"
+            }
+          }
+        },
+        {
+          "name": "Desactivar atención",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/atenciones/3",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "atenciones",
+                "3"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activo\": false\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "8 · Atención del veterinario (HU-VET-01, 02 y 03)",
+      "item": [
+        {
+          "name": "Agendar cita para atender",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/citas",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "citas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mascotaId\": 1,\n  \"veterinarioId\": 1,\n  \"inicio\": \"{{fecha}}T15:00:00\",\n  \"duracionMinutos\": 30,\n  \"motivo\": \"Vacuna anual y revisión\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Iniciar atención",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/citas/4/estado",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "citas",
+                "4",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"EN_ATENCION\"\n}"
+            }
+          }
+        },
+        {
+          "name": "HU-VET-01 Registrar nota clínica",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/citas/4/notas",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "citas",
+                "4",
+                "notas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pesoKg\": 12.5,\n  \"diagnostico\": \"Paciente sano\",\n  \"indicaciones\": \"Dieta normal\",\n  \"observaciones\": \"Sin alergias conocidas\"\n}"
+            }
+          }
+        },
+        {
+          "name": "HU-VET-02 Aplicar consulta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/citas/4/atenciones",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "citas",
+                "4",
+                "atenciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"atencionId\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "HU-VET-02 Aplicar vacuna (descuenta lote)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/citas/4/atenciones",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "citas",
+                "4",
+                "atenciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"atencionId\": 2\n}"
+            }
+          }
+        },
+        {
+          "name": "HU-VET-02 Repetir vacuna antes del intervalo (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/citas/4/atenciones",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "citas",
+                "4",
+                "atenciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"atencionId\": 2\n}"
+            }
+          }
+        },
+        {
+          "name": "HU-VET-03 Registrar uso de insumo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/citas/4/insumos",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "citas",
+                "4",
+                "insumos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loteId\": 2,\n  \"cantidad\": 2\n}"
+            }
+          }
+        },
+        {
+          "name": "HU-VET-03 Usar lote caducado (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/citas/4/insumos",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "citas",
+                "4",
+                "insumos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loteId\": 4,\n  \"cantidad\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Terminar atención (queda por cobrar)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/citas/4/estado",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "citas",
+                "4",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"POR_COBRAR\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Detalle y cargo de la cita",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/citas/4",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "citas",
+                "4"
+              ]
+            }
+          }
+        }
+      ]
     }
   ]
 }

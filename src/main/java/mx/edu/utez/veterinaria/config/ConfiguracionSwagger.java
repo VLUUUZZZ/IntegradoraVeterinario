@@ -12,7 +12,7 @@ public class ConfiguracionSwagger {
     public OpenAPI documentacion() {
         return new OpenAPI().info(new Info()
                 .title("API Sistema de Veterinaria")
-                .version("0.1.0")
-                .description("Avance: especies, veterinarios, dueños, mascotas y agenda de citas"));
+                .version("0.2.0")
+                .description("Avance: catálogos, insumos por lote, dueños, mascotas, agenda de citas y atención del veterinario"));
     }
 }
